@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>PNG图标转换</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e2b3c 0%, #0f1a24 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            overflow-y: auto;
+            scroll-behavior: smooth; /* 平滑滚动 */
+        }
+
+        .card {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+        }
+
+        .header {
+            background: linear-gradient(98deg, #1e3c2c, #2a5a3a);
+            padding: 0.9rem 1.5rem;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+
+        .content {
+            padding: 1.5rem 1.8rem 1.8rem;
+        }
+
+        .dropzone {
+            border: 2px dashed #8ba888;
+            border-radius: 1.2rem;
+            background: #fafef7;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .dropzone:hover {
+            border-color: #2a7f3e;
+            background: #f0f9ef;
+            transform: scale(0.99);
+        }
+
+        .dropzone.drag-over {
+            border-color: #1f8a4c;
+            background: #e6f7e6;
+            box-shadow: 0 0 0 3px rgba(47, 128, 74, 0.3);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 6px;
+            display: inline-block;
+            pointer-events: none;
+        }
+
+        .file-label {
+            background: #2c6e3c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-block;
+            margin-top: 0.3rem;
+            transition: background 0.2s;
+        }
+
+        .file-label:hover {
+            background: #1e552c;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .info-text {
+            font-size: 0.7rem;
+            color: #4a5b4c;
+            margin-top: 0.6rem;
+        }
+
+        /* 设置区 */
+        .settings-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 1.2rem 0;
+            background: #f2f6ef;
+            padding: 1rem 1.2rem;
+            border-radius: 1rem;
+        }
+
+        .setting-group {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .setting-group label {
+            display: block;
+            font-weight: 600;
+            color: #1a3a24;
+            margin-bottom: 0.4rem;
+            font-size: 0.8rem;
+        }
+
+        .size-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .size-input-wrapper input {
+            width: 90px;
+            padding: 6px 8px;
+            border-radius: 10px;
+            border: 1px solid #cbdcc6;
+            font-weight: 500;
+            background: white;
+            font-size: 0.85rem;
+        }
+
+        .size-presets {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            background: #e0eae0;
+            border: none;
+            border-radius: 30px;
+            padding: 4px 10px;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: 0.1s;
+            font-weight: 500;
+        }
+
+        .preset-btn:hover {
+            background: #cbdcc6;
+        }
+
+        .preview-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 1.2rem 0;
+            align-items: center;
+            background: #fefcf5;
+            border-radius: 1rem;
+            padding: 0.8rem;
+        }
+
+        .preview-box {
+            flex: 1;
+            text-align: center;
+        }
+
+        .preview-box h4 {
+            margin: 0 0 8px 0;
+            color: #2c5e3a;
+            font-size: 0.8rem;
+        }
+
+        .img-preview {
+            max-width: 100%;
+            max-height: 100px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #eef2ea;
+            padding: 4px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin: 20px 0 10px;
+        }
+
+        .btn {
+            border: none;
+            background: #2c6e3c;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background: #5f6c5b;
+        }
+
+        .btn-secondary:hover {
+            background: #3e4d3a;
+        }
+
+        .btn:hover {
+            background: #1e552c;
+            transform: translateY(-1px);
+        }
+
+        .message {
+            margin-top: 0.8rem;
+            padding: 0.6rem;
+            border-radius: 0.8rem;
+            text-align: center;
+            font-size: 0.8rem;
+            background: #eef2ea;
+            color: #1f3b2c;
+        }
+
+        .error {
+            background: #ffe1d9;
+            color: #a12a2a;
+        }
+
+        /* 底部锚点元素，用于滚动定位 */
+        .scroll-anchor {
+            height: 1px;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>🖼️ PNG图标转换</h1>
+    </div>
+    <div class="content">
+        <!-- 拖拽上传区（高度已缩小） -->
+        <div id="dropzone" class="dropzone">
+            <div class="upload-icon">📂📂📂️</div>
+            <div style="font-size: 0.9rem;">点击或拖拽图片至此区域</div>
+            <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/webp, image/bmp, image/gif, image/tiff, image/avif">
+            <label for="fileInput" class="file-label">选择图片文件</label>
+            <div class="info-text">支持 PNG、JPEG、WebP、BMP、GIF 等常见格式</div>
+        </div>
+
+        <!-- 参数设置区：仅尺寸控制（PNG 输出尺寸） -->
+        <div class="settings-row">
+            <div class="setting-group">
+                <label>输出 PNG 尺寸 (像素)</label>
+                <div class="size-input-wrapper">
+                    <input type="number" id="pngSize" value="64" min="16" max="4096" step="1">
+                    <div class="size-presets">
+                        <button type="button" class="preset-btn" data-size="16">16</button>
+                        <button type="button" class="preset-btn" data-size="32">32</button>
+                        <button type="button" class="preset-btn" data-size="48">48</button>
+                        <button type="button" class="preset-btn" data-size="64">64</button>
+                        <button type="button" class="preset-btn" data-size="128">128</button>
+                        <button type="button" class="preset-btn" data-size="192">192</button>
+                        <button type="button" class="preset-btn" data-size="256">256</button>
+                        <button type="button" class="preset-btn" data-size="512">512</button>
+                    </div>
+                </div>
+                <div class="info-text" style="font-size:0.65rem; margin-top:4px;">最大支持 4096x4096，保持宽高比缩放</div>
+            </div>
+        </div>
+
+        <!-- 预览区 -->
+        <div class="preview-area" id="previewArea" style="display: none;">
+            <div class="preview-box">
+                <h4>原图预览</h4>
+                <img id="originalPreview" class="img-preview" alt="原始图片预览">
+            </div>
+            <div class="preview-box">
+                <h4>PNG 效果预览 (缩放示意)</h4>
+                <canvas id="pngPreviewCanvas" width="100" height="100" style="width:100px; height:100px; background: #eef2ea; border-radius: 10px; display: inline-block; box-shadow: 0 1px 4px rgba(0,0,0,0.1);"></canvas>
+                <div style="font-size:0.65rem; margin-top:5px;">最终尺寸: <span id="finalSizeSpan">64</span>x<span id="finalSizeSpan2">64</span></div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="resetBtn" class="btn btn-secondary">🗑️ 清除</button>
+            <button id="convertBtn" class="btn">转换为 PNG 并下载</button>
+        </div>
+        <div id="messageBox" class="message" style="display: none;"></div>
+        <!-- 底部锚点，用于自动滚动定位 -->
+        <div id="bottomAnchor" class="scroll-anchor"></div>
+    </div>
+    <!-- footer 已完全删除 -->
+</div>
+
+<script>
+    (function(){
+        // DOM 元素
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const pngSizeInput = document.getElementById('pngSize');
+        const convertBtn = document.getElementById('convertBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const previewArea = document.getElementById('previewArea');
+        const originalPreview = document.getElementById('originalPreview');
+        const pngPreviewCanvas = document.getElementById('pngPreviewCanvas');
+        const finalSizeSpan = document.getElementById('finalSizeSpan');
+        const finalSizeSpan2 = document.getElementById('finalSizeSpan2');
+        const messageBox = document.getElementById('messageBox');
+        const bottomAnchor = document.getElementById('bottomAnchor');
+
+        let currentImageFile = null;
+        let originalImageUrl = null;
+        let originalImgElement = null;
+        let autoScrollTimeout = null; // 防止多次滚动
+
+        // 显示消息
+        function showMessage(msg, isError = false) {
+            messageBox.style.display = 'block';
+            messageBox.textContent = msg;
+            messageBox.classList.toggle('error', isError);
+            setTimeout(() => {
+                if(messageBox.style.display === 'block') {
+                    messageBox.style.display = 'none';
+                }
+            }, 3500);
+        }
+
+        // 自动滚动到底部 (方便预览下载区域)
+        function scrollToBottom() {
+            // 清除之前的定时器避免冲突
+            if (autoScrollTimeout) clearTimeout(autoScrollTimeout);
+            // 稍微延迟确保 DOM 完全渲染和布局稳定
+            autoScrollTimeout = setTimeout(() => {
+                if (bottomAnchor) {
+                    bottomAnchor.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                } else {
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                }
+                autoScrollTimeout = null;
+            }, 150);
+        }
+
+        // 清除图片
+        function clearCurrentImage() {
+            if (autoScrollTimeout) clearTimeout(autoScrollTimeout);
+            if(originalImageUrl) {
+                URL.revokeObjectURL(originalImageUrl);
+                originalImageUrl = null;
+            }
+            currentImageFile = null;
+            originalImgElement = null;
+            originalPreview.src = '';
+            originalPreview.alt = '无图片';
+            const ctx = pngPreviewCanvas.getContext('2d');
+            ctx.clearRect(0, 0, pngPreviewCanvas.width, pngPreviewCanvas.height);
+            ctx.fillStyle = "#eef2ea";
+            ctx.fillRect(0, 0, pngPreviewCanvas.width, pngPreviewCanvas.height);
+            previewArea.style.display = 'none';
+            fileInput.value = '';
+        }
+
+        // 加载图片 (加载完成后自动滚动到底部)
+        function loadImageFromFile(file) {
+            if(!file) return false;
+            if(!file.type.startsWith('image/')) {
+                showMessage('请选择有效的图片文件 (PNG, JPEG, WebP, BMP等)', true);
+                return false;
+            }
+            if(originalImageUrl) URL.revokeObjectURL(originalImageUrl);
+            const url = URL.createObjectURL(file);
+            originalImageUrl = url;
+            const img = new Image();
+            img.onload = () => {
+                originalImgElement = img;
+                originalPreview.src = url;
+                originalPreview.alt = file.name;
+                previewArea.style.display = 'flex';
+                updatePngPreviewFromCurrentImage();
+                // 关键：预览图加载完成后，自动滚动到底部（方便查看预览和下载按钮）
+                scrollToBottom();
+            };
+            img.onerror = () => {
+                showMessage('图片加载失败，可能格式损坏', true);
+                clearCurrentImage();
+            };
+            img.src = url;
+            currentImageFile = file;
+            return true;
+        }
+
+        // 生成 PNG Blob (最高质量，无损PNG)
+        async function generatePngBlob(targetSize) {
+            if(!originalImgElement) {
+                throw new Error('没有加载原始图片');
+            }
+            const img = originalImgElement;
+            const canvas = document.createElement('canvas');
+            canvas.width = targetSize;
+            canvas.height = targetSize;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            const imgWidth = img.width;
+            const imgHeight = img.height;
+            const scale = Math.min(targetSize / imgWidth, targetSize / imgHeight);
+            const drawWidth = imgWidth * scale;
+            const drawHeight = imgHeight * scale;
+            const offsetX = (targetSize - drawWidth) / 2;
+            const offsetY = (targetSize - drawHeight) / 2;
+            ctx.clearRect(0, 0, targetSize, targetSize);
+            ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+            
+            return new Promise((resolve, reject) => {
+                canvas.toBlob((pngBlob) => {
+                    if(!pngBlob) {
+                        reject(new Error('生成PNG数据失败'));
+                        return;
+                    }
+                    resolve(pngBlob);
+                }, 'image/png');
+            });
+        }
+
+        // 更新预览canvas
+        function updatePngPreviewFromCurrentImage() {
+            if(!originalImgElement) return;
+            const targetSize = parseInt(pngSizeInput.value, 10);
+            if(isNaN(targetSize) || targetSize < 16) return;
+            const canvas = pngPreviewCanvas;
+            canvas.width = 100;
+            canvas.height = 100;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, 100, 100);
+            ctx.fillStyle = "#eef2ea";
+            ctx.fillRect(0, 0, 100, 100);
+            if(!originalImgElement.complete) return;
+            const img = originalImgElement;
+            const imgW = img.width, imgH = img.height;
+            const scale = Math.min(100 / imgW, 100 / imgH);
+            const dw = imgW * scale;
+            const dh = imgH * scale;
+            const dx = (100 - dw) / 2;
+            const dy = (100 - dh) / 2;
+            ctx.drawImage(img, dx, dy, dw, dh);
+            ctx.font = "bold 10px 'Segoe UI'";
+            ctx.fillStyle = "#2c5e3a";
+            ctx.fillText(`${targetSize}×${targetSize}`, 6, 16);
+            finalSizeSpan.innerText = targetSize;
+            finalSizeSpan2.innerText = targetSize;
+        }
+
+        function onSizeChange() {
+            if(originalImgElement) {
+                updatePngPreviewFromCurrentImage();
+                // 调整尺寸后如果预览区可见，也可以再滚动到底部一次? 但为了体验，仅当用户手动修改尺寸时也可以稍微滚动确保按钮可见
+                // 但为了防止过度滚动，仅在当前预览可见且用户主动调整尺寸时，提供一个平滑滚动（可选）
+                if (previewArea.style.display === 'flex') {
+                    scrollToBottom();
+                }
+            }
+        }
+
+        async function performConversion() {
+            if(!currentImageFile || !originalImgElement) {
+                showMessage('请先上传一张图片', true);
+                return;
+            }
+            let targetSize = parseInt(pngSizeInput.value, 10);
+            if(isNaN(targetSize)) targetSize = 64;
+            targetSize = Math.min(4096, Math.max(16, targetSize));
+            if(targetSize > 1024) {
+                showMessage('注意: 超大尺寸(>1024)可能消耗较多内存，但 PNG 仍会正常生成', false);
+            }
+            const originalBtnText = convertBtn.innerText;
+            convertBtn.innerText = '🔄 转换中...';
+            convertBtn.disabled = true;
+            try {
+                const pngBlob = await generatePngBlob(targetSize);
+                const url = URL.createObjectURL(pngBlob);
+                const a = document.createElement('a');
+                const originalName = currentImageFile.name.replace(/\.[^\.]+$/, '') || 'image';
+                a.download = `${originalName}_${targetSize}x${targetSize}.png`;
+                a.href = url;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showMessage(`✅ 转换成功！已生成 ${targetSize}x${targetSize} 的 PNG 图片`, false);
+                // 转换成功后也可以轻轻滚动到消息位置（可选），为了不干扰用户，保持原位即可。
+            } catch (err) {
+                console.error(err);
+                showMessage('转换失败: ' + err.message, true);
+            } finally {
+                convertBtn.innerText = originalBtnText;
+                convertBtn.disabled = false;
+            }
+        }
+
+        // 修复拖拽滚动 (仅精确处理拖拽区域，不影响页面正常滚动)
+        function initDragDrop() {
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('drag-over');
+            });
+            dropzone.addEventListener('dragenter', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('drag-over');
+            });
+            dropzone.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('drag-over');
+            });
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('drag-over');
+                const files = e.dataTransfer.files;
+                if(files.length > 0) {
+                    const file = files[0];
+                    if(file.type.startsWith('image/')) {
+                        loadImageFromFile(file);
+                    } else {
+                        showMessage('请拖拽图片文件 (PNG/JPEG/WebP/BMP等)', true);
+                    }
+                }
+            });
+        }
+
+        // 绑定普通事件
+        function bindEvents() {
+            pngSizeInput.addEventListener('input', () => {
+                let v = parseInt(pngSizeInput.value,10);
+                if(isNaN(v)) v = 64;
+                v = Math.min(4096, Math.max(16, v));
+                pngSizeInput.value = v;
+                onSizeChange();
+            });
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const sizeVal = parseInt(btn.getAttribute('data-size'), 10);
+                    if(!isNaN(sizeVal)) {
+                        pngSizeInput.value = sizeVal;
+                        onSizeChange();
+                    }
+                });
+            });
+            convertBtn.addEventListener('click', performConversion);
+            resetBtn.addEventListener('click', () => {
+                clearCurrentImage();
+                showMessage('已清除当前图片', false);
+                // 清除后如果之前滚动过，可选择性滚动回顶部？不需要严格，保留用户体验。
+            });
+            dropzone.addEventListener('click', (e) => {
+                if(e.target === fileInput || e.target === dropzone.querySelector('.file-label')) return;
+                fileInput.click();
+            });
+            fileInput.addEventListener('change', (e) => {
+                if(e.target.files && e.target.files.length > 0) {
+                    loadImageFromFile(e.target.files[0]);
+                }
+            });
+        }
+
+        // 确保页面滚动正常
+        document.body.style.overflow = 'auto';
+        
+        // 初始化预览canvas
+        const ctx = pngPreviewCanvas.getContext('2d');
+        ctx.fillStyle = "#eef2ea";
+        ctx.fillRect(0, 0, pngPreviewCanvas.width, pngPreviewCanvas.height);
+        finalSizeSpan.innerText = pngSizeInput.value;
+        finalSizeSpan2.innerText = pngSizeInput.value;
+        
+        initDragDrop();
+        bindEvents();
+    })();
+</script>
+</body>
+</html>
